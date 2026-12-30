@@ -27,7 +27,7 @@ services:
       - key: ROUTING_PROVIDER
         value: none
       - key: ROUTING_API_KEY
-        value: ""
+        value: ''
       - key: STORAGE_PROVIDER
         value: none
       - key: STORAGE_BUCKET
