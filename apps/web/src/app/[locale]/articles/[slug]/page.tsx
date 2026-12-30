@@ -19,6 +19,7 @@ import { Container } from '@/components/ui/Container';
 import { INDIA_STATE_CUISINES } from '@/data/state-cuisines';
 import { createServerApiClient } from '@/lib/server-api';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
+import { getDishWikipediaUrl, getPlaceWikipediaUrl } from '@/lib/wikipedia';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,6 +87,9 @@ export default async function ArticleDetailPage({
 
   // Pull paired Veg & Non-Veg regional food from our 36-state Food Atlas
   const stateFood = INDIA_STATE_CUISINES.find((f) => f.stateCode === dest.stateCode) ?? null;
+  const placeWikiUrl = getPlaceWikipediaUrl(dest.slug);
+  const vegWikiUrl = stateFood ? getDishWikipediaUrl(stateFood.stateCode, 'veg') : null;
+  const nonVegWikiUrl = stateFood ? getDishWikipediaUrl(stateFood.stateCode, 'nonveg') : null;
 
   // Fetch related stories nearby
   const nearbyRes = await api
@@ -175,6 +179,20 @@ export default async function ArticleDetailPage({
               <span>
                 {dest.suggestedDaysMin}–{dest.suggestedDaysMax} {isHi ? 'दिन सुझावित' : 'days ideal'}
               </span>
+              {placeWikiUrl ? (
+                <>
+                  <span>·</span>
+                  <a
+                    href={placeWikiUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#111110] hover:text-[#C2410C]"
+                  >
+                    <span>Wikipedia</span>
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </>
+              ) : null}
             </div>
           </header>
 
@@ -289,6 +307,17 @@ export default async function ArticleDetailPage({
                     <p className="text-xs leading-relaxed text-[#5E5D58]">
                       {isHi ? stateFood.veg.descHi : stateFood.veg.descEn}
                     </p>
+                    {vegWikiUrl ? (
+                      <a
+                        href={vegWikiUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 pt-2 text-[11px] font-semibold text-[#111110] hover:text-[#C2410C]"
+                      >
+                        <span>Wikipedia</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    ) : null}
                   </div>
                 </div>
 
@@ -309,6 +338,17 @@ export default async function ArticleDetailPage({
                     <p className="text-xs leading-relaxed text-[#5E5D58]">
                       {isHi ? stateFood.nonVeg.descHi : stateFood.nonVeg.descEn}
                     </p>
+                    {nonVegWikiUrl ? (
+                      <a
+                        href={nonVegWikiUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 pt-2 text-[11px] font-semibold text-[#111110] hover:text-[#C2410C]"
+                      >
+                        <span>Wikipedia</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    ) : null}
                   </div>
                 </div>
               </div>

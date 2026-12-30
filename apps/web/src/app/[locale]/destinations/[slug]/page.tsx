@@ -21,6 +21,7 @@ import { SafeEditorialImage } from '@/components/editorial/SafeEditorialImage';
 import { Container } from '@/components/ui/Container';
 import { createServerApiClient } from '@/lib/server-api';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
+import { getPlaceWikipediaUrl } from '@/lib/wikipedia';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,6 +101,7 @@ export default async function DestinationDetailPage({
 
   const monthNames = locale === 'hi' ? MONTH_NAMES_HI : MONTH_NAMES_EN;
   const stateLabel = locale === 'hi' ? dest.stateNameHi : dest.stateNameEn;
+  const placeWikiUrl = getPlaceWikipediaUrl(dest.slug);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -186,6 +188,18 @@ export default async function DestinationDetailPage({
                   <ArrowUpRight className="h-3.5 w-3.5" />
                   {locale === 'hi' ? 'यात्रा लेख पढ़ें' : 'Read Story'}
                 </Link>
+
+                {placeWikiUrl ? (
+                  <a
+                    href={placeWikiUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white/15 px-5 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/25 transition-colors hover:bg-white/25"
+                  >
+                    <span>Wikipedia</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
 
                 <DestinationShareButton
                   label={copy.shareLink}

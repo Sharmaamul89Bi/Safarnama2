@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { SafeEditorialImage } from './SafeEditorialImage';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import type { StateCuisineEntry } from '@/data/state-cuisines';
+import { getDishWikipediaUrl } from '@/lib/wikipedia';
 
 interface FoodAtlasClientProps {
   locale: Locale;
@@ -159,6 +160,8 @@ export function FoodAtlasClient({ locale, entries }: FoodAtlasClientProps) {
             const codeLower = entry.stateCode.toLowerCase();
             const vegImg = entry.veg.imageUrl ?? `/images/food/${codeLower}-veg.jpg`;
             const nonVegImg = entry.nonVeg.imageUrl ?? `/images/food/${codeLower}-nonveg.jpg`;
+            const vegWikiUrl = getDishWikipediaUrl(entry.stateCode, 'veg');
+            const nonVegWikiUrl = getDishWikipediaUrl(entry.stateCode, 'nonveg');
 
             return (
               <article
@@ -219,6 +222,17 @@ export function FoodAtlasClient({ locale, entries }: FoodAtlasClientProps) {
                         <p className="mt-1.5 text-xs leading-relaxed text-[#5E5D58]">
                           {isHi ? entry.veg.descHi : entry.veg.descEn}
                         </p>
+                        {vegWikiUrl ? (
+                          <a
+                            href={vegWikiUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-auto inline-flex items-center gap-1 pt-3 text-[11px] font-semibold text-[#111110] transition-colors hover:text-[#C2410C]"
+                          >
+                            <span>Wikipedia</span>
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        ) : null}
                       </div>
                     </div>
                   ) : null}
@@ -245,6 +259,17 @@ export function FoodAtlasClient({ locale, entries }: FoodAtlasClientProps) {
                         <p className="mt-1.5 text-xs leading-relaxed text-[#5E5D58]">
                           {isHi ? entry.nonVeg.descHi : entry.nonVeg.descEn}
                         </p>
+                        {nonVegWikiUrl ? (
+                          <a
+                            href={nonVegWikiUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-auto inline-flex items-center gap-1 pt-3 text-[11px] font-semibold text-[#111110] transition-colors hover:text-[#C2410C]"
+                          >
+                            <span>Wikipedia</span>
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        ) : null}
                       </div>
                     </div>
                   ) : null}

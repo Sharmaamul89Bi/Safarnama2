@@ -31,6 +31,7 @@ import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import { WEB_COPY } from '@/lib/i18n';
 import { useTravelTracker } from '@/lib/useTravelTracker';
+import { getPlaceWikipediaUrl } from '@/lib/wikipedia';
 import { SafarnamaMapCanvas } from './SafarnamaMapCanvas';
 
 interface MapDiscoveryWorkspaceProps {
@@ -634,6 +635,20 @@ export function MapDiscoveryWorkspace({
                     <Route className="h-3.5 w-3.5" />
                     {copy.planHere}
                   </Link>
+                  {(() => {
+                    const wikiUrl = getPlaceWikipediaUrl(selectedDestination.slug);
+                    return wikiUrl ? (
+                      <a
+                        href={wikiUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 items-center gap-1 rounded-full bg-[#F5F5F3] px-4 text-xs font-semibold text-[#111110] hover:bg-[#EAEAE6]"
+                      >
+                        Wikipedia
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             </article>
