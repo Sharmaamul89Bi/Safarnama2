@@ -62,10 +62,10 @@
 
 @keyframes safarnama-drive {
   0% {
-    transform: translateX(-110px);
+    transform: translateX(-180px);
   }
   100% {
-    transform: translateX(calc(100vw + 80px));
+    transform: translateX(calc(100vw + 90px));
   }
 }
 
