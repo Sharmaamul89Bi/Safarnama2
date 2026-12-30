@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { VirtualExplorerWorkspace } from '@/components/immersive/VirtualExplorerWorkspace';
 import { Container } from '@/components/ui/Container';
 import { EmptyState } from '@/components/ui/StateFeedback';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';

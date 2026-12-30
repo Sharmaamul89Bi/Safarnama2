@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');

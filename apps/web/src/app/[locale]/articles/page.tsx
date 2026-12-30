@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ArticlesIndexClient } from '@/components/editorial/ArticlesIndexClient';
 import { Container } from '@/components/ui/Container';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';

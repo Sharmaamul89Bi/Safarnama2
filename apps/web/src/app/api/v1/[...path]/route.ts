@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { getInternalApiUrl } from '@/lib/env';
+import { fetchWithCatalogFallback } from '@/lib/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ async function proxyRequest(
     method: request.method,
     headers,
     cache: 'no-store',
+    signal: AbortSignal.timeout(3500),
   };
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -30,7 +32,7 @@ async function proxyRequest(
   }
 
   try {
-    const upstream = await fetch(targetUrl, init);
+    const upstream = await fetchWithCatalogFallback(targetUrl, init);
     const responseHeaders = new Headers();
     const contentType = upstream.headers.get('content-type');
     if (contentType) {
@@ -39,6 +41,10 @@ async function proxyRequest(
     const cacheControl = upstream.headers.get('cache-control');
     if (cacheControl) {
       responseHeaders.set('cache-control', cacheControl);
+    }
+    const dataSource = upstream.headers.get('x-safarnama-data-source');
+    if (dataSource) {
+      responseHeaders.set('x-safarnama-data-source', dataSource);
     }
 
     return new Response(upstream.body, {

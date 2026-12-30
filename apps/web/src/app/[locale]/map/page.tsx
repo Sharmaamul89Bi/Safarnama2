@@ -8,7 +8,7 @@ import type {
 import type { Metadata } from 'next';
 import { MapDiscoveryWorkspace } from '@/components/map/MapDiscoveryWorkspace';
 import { Container } from '@/components/ui/Container';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';

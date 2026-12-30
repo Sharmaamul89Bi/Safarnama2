@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { DestinationsDirectoryClient } from '@/components/editorial/DestinationsDirectoryClient';
 import { Container } from '@/components/ui/Container';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 import { getInternalApiUrl } from '@/lib/env';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 

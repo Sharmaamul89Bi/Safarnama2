@@ -17,7 +17,7 @@ import { notFound } from 'next/navigation';
 import { SafeEditorialImage } from '@/components/editorial/SafeEditorialImage';
 import { Container } from '@/components/ui/Container';
 import { INDIA_STATE_CUISINES } from '@/data/state-cuisines';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';

@@ -11,3 +11,4 @@ docs/
 MASTER_PROMPT.md
 README.md
 next-env.d.ts
+apps/web/src/data/catalog-snapshot.json

@@ -22,7 +22,7 @@ import { NearbyTripFinder } from '@/components/editorial/NearbyTripFinder';
 import { SafeEditorialImage } from '@/components/editorial/SafeEditorialImage';
 import { VisualDiscoveryAtlas } from '@/components/editorial/VisualDiscoveryAtlas';
 import { Container } from '@/components/ui/Container';
-import { createServerApiClient } from '@/lib/api';
+import { createServerApiClient } from '@/lib/server-api';
 import { getInternalApiUrl } from '@/lib/env';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 
