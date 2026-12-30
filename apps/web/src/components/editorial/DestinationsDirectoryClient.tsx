@@ -7,10 +7,11 @@ import type {
   StateSummaryDto,
   TourismCategoryDto,
 } from '@safarnama/shared-types';
-import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, Search, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState, ErrorState } from '@/components/ui/StateFeedback';
 import { createBrowserApiClient } from '@/lib/api';
 import { WEB_COPY } from '@/lib/i18n';
@@ -168,10 +169,23 @@ export function DestinationsDirectoryClient({
               onChange={(e) => setQ(e.target.value)}
               placeholder={WEB_COPY[locale].hero.searchPlaceholder}
               aria-label={WEB_COPY[locale].hero.searchPlaceholder}
-              className="h-11 w-full rounded-full bg-[#F5F5F3] pl-11 pr-4 text-sm text-[#111110] placeholder:text-[#8A8984] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/15"
+              className="h-11 w-full rounded-full bg-[#F5F5F3] pl-11 pr-10 text-sm text-[#111110] placeholder:text-[#8A8984] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/15"
             />
+            {q ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQ('');
+                  void fetchDirectory({ q: '', stateCode, category, region, season, page: 1 });
+                }}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#8A8984] hover:bg-black/[0.06] hover:text-[#111110] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
           </div>
-          <Button type="submit" className="h-11 px-6">
+          <Button type="submit" disabled={loading} className="h-11 px-6">
             {WEB_COPY[locale].hero.searchButton}
           </Button>
         </div>
@@ -179,87 +193,75 @@ export function DestinationsDirectoryClient({
         {/* Inline pill filter row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <select
-                aria-label={copy.filterState}
-                value={stateCode}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setStateCode(val);
-                  void fetchDirectory({ q, stateCode: val, category, region, season, page: 1 });
-                }}
-                className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-              >
-                <option value="">{copy.filterState}</option>
-                {states.map((st) => (
-                  <option key={st.code} value={st.code}>
-                    {locale === 'hi' ? st.nameHi : st.nameEn}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-            </div>
+            <CustomSelect
+              variant="pill"
+              searchable
+              searchPlaceholder={locale === 'hi' ? 'राज्य खोजें…' : 'Search state…'}
+              ariaLabel={copy.filterState}
+              value={stateCode}
+              onChange={(val) => {
+                setStateCode(val);
+                void fetchDirectory({ q, stateCode: val, category, region, season, page: 1 });
+              }}
+              options={[
+                { value: '', label: copy.filterState },
+                ...states.map((st) => ({
+                  value: st.code,
+                  label: locale === 'hi' ? st.nameHi : st.nameEn,
+                })),
+              ]}
+            />
 
-            <div className="relative">
-              <select
-                aria-label={copy.filterCategory}
-                value={category}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setCategory(val);
-                  void fetchDirectory({ q, stateCode, category: val, region, season, page: 1 });
-                }}
-                className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-              >
-                <option value="">{homeCopy.allCategories}</option>
-                {categories.map((cat) => (
-                  <option key={cat.slug} value={cat.slug}>
-                    {locale === 'hi' ? cat.labelHi : cat.labelEn}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-            </div>
+            <CustomSelect
+              variant="pill"
+              ariaLabel={copy.filterCategory}
+              value={category}
+              onChange={(val) => {
+                setCategory(val);
+                void fetchDirectory({ q, stateCode, category: val, region, season, page: 1 });
+              }}
+              options={[
+                { value: '', label: homeCopy.allCategories },
+                ...categories.map((cat) => ({
+                  value: cat.slug,
+                  label: locale === 'hi' ? cat.labelHi : cat.labelEn,
+                })),
+              ]}
+            />
 
-            <div className="relative">
-              <select
-                aria-label={copy.filterRegion}
-                value={region}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setRegion(val);
-                  void fetchDirectory({ q, stateCode, category, region: val, season, page: 1 });
-                }}
-                className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-              >
-                <option value="">{homeCopy.allRegions}</option>
-                {regions.map((reg) => (
-                  <option key={reg.slug} value={reg.slug}>
-                    {locale === 'hi' ? reg.nameHi : reg.nameEn}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-            </div>
+            <CustomSelect
+              variant="pill"
+              ariaLabel={copy.filterRegion}
+              value={region}
+              onChange={(val) => {
+                setRegion(val);
+                void fetchDirectory({ q, stateCode, category, region: val, season, page: 1 });
+              }}
+              options={[
+                { value: '', label: homeCopy.allRegions },
+                ...regions.map((reg) => ({
+                  value: reg.slug,
+                  label: locale === 'hi' ? reg.nameHi : reg.nameEn,
+                })),
+              ]}
+            />
 
-            <div className="relative">
-              <select
-                aria-label={copy.filterSeason}
-                value={season}
-                onChange={(e) => {
-                  const val = e.target.value as '' | 'winter' | 'summer' | 'monsoon';
-                  setSeason(val);
-                  void fetchDirectory({ q, stateCode, category, region, season: val, page: 1 });
-                }}
-                className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-              >
-                <option value="">{homeCopy.seasonAll}</option>
-                <option value="winter">{homeCopy.seasonWinter}</option>
-                <option value="summer">{homeCopy.seasonSummer}</option>
-                <option value="monsoon">{homeCopy.seasonMonsoon}</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-            </div>
+            <CustomSelect
+              variant="pill"
+              ariaLabel={copy.filterSeason}
+              value={season}
+              onChange={(val) => {
+                const next = val as '' | 'winter' | 'summer' | 'monsoon';
+                setSeason(next);
+                void fetchDirectory({ q, stateCode, category, region, season: next, page: 1 });
+              }}
+              options={[
+                { value: '', label: homeCopy.seasonAll },
+                { value: 'winter', label: homeCopy.seasonWinter },
+                { value: 'summer', label: homeCopy.seasonSummer },
+                { value: 'monsoon', label: homeCopy.seasonMonsoon },
+              ]}
+            />
           </div>
 
           <div className="flex items-center gap-3">

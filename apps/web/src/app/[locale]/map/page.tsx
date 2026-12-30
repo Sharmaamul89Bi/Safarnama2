@@ -43,8 +43,8 @@ export default async function MapPage({
   const initialDestSlug = typeof sp.dest === 'string' ? sp.dest : '';
   const initialHubId = typeof sp.hub === 'string' ? sp.hub.toLowerCase() : '';
   const initialRadiusKm = Math.max(
-    100,
-    Math.min(1000, Number(typeof sp.radius === 'string' ? sp.radius : '250') || 250),
+    50,
+    Math.min(4000, Number(typeof sp.radius === 'string' ? sp.radius : '250') || 250),
   );
 
   const api = createServerApiClient();

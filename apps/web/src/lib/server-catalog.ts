@@ -761,8 +761,9 @@ export function resolveCatalogFallback(url: URL, method: string): Response | nul
       }
       if (q) {
         const st = STATE_BY_CODE.get(dest.stateCode.toUpperCase());
+        const attractionText = dest.attractions.map((a) => `${a.enName} ${a.hiName}`).join(' ');
         const hay =
-          `${dest.en.name} ${dest.en.tagline} ${dest.en.overview} ${dest.hi.name} ${dest.hi.tagline} ${st?.nameEn ?? ''} ${st?.nameHi ?? ''} ${dest.slug}`.toLowerCase();
+          `${dest.en.name} ${dest.en.tagline} ${dest.en.overview} ${dest.en.gettingThere} ${dest.en.historySummary} ${dest.hi.name} ${dest.hi.tagline} ${st?.nameEn ?? ''} ${st?.nameHi ?? ''} ${dest.nearestRailwayStation} ${dest.nearestAirport} ${attractionText} ${dest.slug}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;

@@ -1,10 +1,11 @@
 'use client';
 
 import type { DestinationSummaryDto, Locale } from '@safarnama/shared-types';
-import { ArrowUpRight, BookOpen, Calendar, ChevronDown, Clock, Search } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Calendar, Clock, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { SafeEditorialImage } from './SafeEditorialImage';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState } from '@/components/ui/StateFeedback';
 
 interface ArticlesIndexClientProps {
@@ -109,22 +110,17 @@ export function ArticlesIndexClient({ locale, items }: ArticlesIndexClientProps)
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative">
-              <select
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                aria-label="Filter by region"
-                className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] hover:bg-[#EAEAE6] focus:outline-none cursor-pointer"
-              >
-                <option value="all">{isHi ? 'सभी क्षेत्र' : 'All Regions'}</option>
-                {regions.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-            </div>
+            <CustomSelect
+              variant="pill"
+              align="right"
+              ariaLabel="Filter by region"
+              value={region}
+              onChange={(val) => setRegion(val)}
+              options={[
+                { value: 'all', label: isHi ? 'सभी क्षेत्र' : 'All Regions' },
+                ...regions.map((r) => ({ value: r, label: r })),
+              ]}
+            />
 
             <span className="text-xs font-medium tabular-nums text-[#8A8984] whitespace-nowrap">
               {filtered.length} {isHi ? 'लेख' : 'articles'}

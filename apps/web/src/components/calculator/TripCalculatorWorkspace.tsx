@@ -23,6 +23,7 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 export interface CalculatorDestination {
   slug: string;
@@ -461,18 +462,17 @@ export function TripCalculatorWorkspace({
                       maximumFractionDigits: fxTarget === 'JPY' ? 0 : 2,
                     }).format(fxResult)}
               </span>
-              <select
+              <CustomSelect
+                variant="ghost"
+                align="right"
+                ariaLabel="Target currency"
                 value={fxTarget}
-                onChange={(e) => setFxTarget(e.target.value as CurrencyCode)}
-                aria-label="Target currency"
-                className="bg-transparent text-xs font-semibold text-[#5E5D58] focus:outline-none cursor-pointer"
-              >
-                {(['USD', 'EUR', 'GBP', 'JPY', 'SGD', 'AUD', 'CAD'] as const).map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setFxTarget(val as CurrencyCode)}
+                options={(['USD', 'EUR', 'GBP', 'JPY', 'SGD', 'AUD', 'CAD'] as const).map(
+                  (code) => ({ value: code, label: code }),
+                )}
+                menuClassName="min-w-[110px]"
+              />
             </div>
           </div>
         </div>
@@ -491,18 +491,19 @@ export function TripCalculatorWorkspace({
               >
                 {isHi ? 'प्रस्थान नगर' : 'Starting City'}
               </label>
-              <select
+              <CustomSelect
                 id="calc-origin"
+                variant="field"
+                searchable
+                searchPlaceholder={isHi ? 'शहर खोजें…' : 'Search city…'}
+                ariaLabel={isHi ? 'प्रस्थान नगर' : 'Starting City'}
                 value={originLabel}
-                onChange={(e) => setOriginLabel(e.target.value)}
-                className="h-11 w-full rounded-2xl bg-[#F5F5F3] px-4 text-sm font-medium text-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-              >
-                {ORIGIN_HUBS.map((h) => (
-                  <option key={h.labelEn} value={h.labelEn}>
-                    {isHi ? h.labelHi : h.labelEn}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setOriginLabel(val)}
+                options={ORIGIN_HUBS.map((h) => ({
+                  value: h.labelEn,
+                  label: isHi ? h.labelHi : h.labelEn,
+                }))}
+              />
             </div>
 
             <div className="space-y-2">
@@ -512,18 +513,19 @@ export function TripCalculatorWorkspace({
               >
                 {isHi ? 'प्रदर्शन मुद्रा' : 'Display Currency'}
               </label>
-              <select
+              <CustomSelect
                 id="calc-currency"
+                variant="field"
+                align="right"
+                ariaLabel={isHi ? 'प्रदर्शन मुद्रा' : 'Display Currency'}
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="h-11 w-full rounded-2xl bg-[#F5F5F3] px-4 text-sm font-medium text-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-              >
-                {(Object.keys(CURRENCY_META) as CurrencyCode[]).map((code) => (
-                  <option key={code} value={code}>
-                    {code} ({CURRENCY_META[code].symbol}) — {CURRENCY_META[code].name}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setCurrency(val as CurrencyCode)}
+                options={(Object.keys(CURRENCY_META) as CurrencyCode[]).map((code) => ({
+                  value: code,
+                  label: `${code} (${CURRENCY_META[code].symbol})`,
+                  hint: CURRENCY_META[code].name,
+                }))}
+              />
             </div>
           </div>
 

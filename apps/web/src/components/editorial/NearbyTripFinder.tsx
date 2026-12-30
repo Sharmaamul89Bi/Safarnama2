@@ -4,6 +4,7 @@ import { haversineKm, type DestinationSummaryDto, type GeoPoint, type Locale } f
 import { ArrowUpRight, Bookmark, Calendar, Check, MapPin, Navigation, Route } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { SafeEditorialImage } from './SafeEditorialImage';
 import { useTravelTracker } from '@/lib/useTravelTracker';
 
@@ -42,7 +43,16 @@ export function NearbyTripFinder({ locale, destinations }: NearbyTripFinderProps
 
   const [hubId, setHubId] = useState<string>('indore');
   const [radiusKm, setRadiusKm] = useState<number>(250);
+  const [customRadiusInput, setCustomRadiusInput] = useState<string>('250');
   const [days, setDays] = useState<number>(6);
+
+  const PRESET_RADII = [150, 200, 250, 350, 500, 750, 1000, 1500, 2000];
+
+  function applyRadius(raw: number) {
+    const clamped = Math.max(10, Math.min(4000, Math.round(raw)));
+    setRadiusKm(clamped);
+    setCustomRadiusInput(String(clamped));
+  }
 
   const hub = useMemo(
     () => INDIA_MAJOR_HUBS.find((h) => h.id === hubId) ?? INDIA_MAJOR_HUBS[0]!,
@@ -91,62 +101,93 @@ export function NearbyTripFinder({ locale, destinations }: NearbyTripFinderProps
           </p>
         </div>
 
-        {/* Clean single-row sentence builder controls */}
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_2px_12px_rgba(17,17,16,0.05)]">
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F5F3] px-3 py-2">
-            <MapPin className="h-3.5 w-3.5 text-[#C2410C]" />
-            <span className="text-[11px] font-medium text-[#8A8984]">
-              {isHi ? 'से' : 'Near'}
-            </span>
-            <select
-              value={hubId}
-              onChange={(e) => setHubId(e.target.value)}
-              aria-label="Starting city"
-              className="bg-transparent text-xs font-bold text-[#111110] focus:outline-none cursor-pointer"
-            >
-              {INDIA_MAJOR_HUBS.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {isHi ? h.labelHi : h.labelEn}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Clean single-row sentence builder controls with custom dropdowns + manual distance */}
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_2px_12px_rgba(17,17,16,0.05)] ring-1 ring-black/[0.04]">
+          <CustomSelect
+            variant="inline"
+            searchable
+            searchPlaceholder={isHi ? 'शहर खोजें…' : 'Search city…'}
+            ariaLabel="Starting city"
+            prefix={isHi ? 'से' : 'Near'}
+            icon={<MapPin className="h-3.5 w-3.5 text-[#C2410C]" />}
+            value={hubId}
+            onChange={(val) => setHubId(val)}
+            options={INDIA_MAJOR_HUBS.map((h) => ({
+              value: h.id,
+              label: isHi ? h.labelHi : h.labelEn,
+            }))}
+            menuClassName="min-w-[210px]"
+          />
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F5F3] px-3 py-2">
-            <span className="text-[11px] font-medium text-[#8A8984]">
-              {isHi ? 'दूरी' : 'Within'}
-            </span>
-            <select
-              value={radiusKm}
-              onChange={(e) => setRadiusKm(Number(e.target.value))}
-              aria-label="Distance radius"
-              className="bg-transparent text-xs font-bold text-[#111110] focus:outline-none cursor-pointer"
-            >
-              {[150, 200, 250, 350, 500, 750].map((r) => (
-                <option key={r} value={r}>
-                  {r} km
-                </option>
-              ))}
-            </select>
-          </div>
+          <CustomSelect
+            variant="inline"
+            ariaLabel="Distance radius"
+            prefix={isHi ? 'दूरी' : 'Within'}
+            value={radiusKm}
+            displayLabel={`${radiusKm} km`}
+            onChange={(val) => applyRadius(val)}
+            options={PRESET_RADII.map((r) => ({
+              value: r,
+              label: `${r} km`,
+            }))}
+            menuClassName="min-w-[220px]"
+            menuFooter={(close) => (
+              <div className="space-y-1.5">
+                <label className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8A8984]">
+                  {isHi ? 'कस्टम दूरी (किमी)' : 'Custom Distance (km)'}
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={10}
+                    max={4000}
+                    step={50}
+                    value={customRadiusInput}
+                    onChange={(e) => setCustomRadiusInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const parsed = Number(customRadiusInput);
+                        if (Number.isFinite(parsed) && parsed >= 10) {
+                          applyRadius(parsed);
+                          close();
+                        }
+                      }
+                    }}
+                    placeholder="e.g. 1200"
+                    className="h-8 w-full rounded-lg bg-[#F5F5F3] px-2.5 font-mono text-xs font-semibold text-[#111110] placeholder:text-[#8A8984] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const parsed = Number(customRadiusInput);
+                      if (Number.isFinite(parsed) && parsed >= 10) {
+                        applyRadius(parsed);
+                        close();
+                      }
+                    }}
+                    className="h-8 shrink-0 rounded-lg bg-[#111110] px-2.5 text-[11px] font-semibold text-white hover:bg-[#2a2a28] cursor-pointer"
+                  >
+                    {isHi ? 'सेट' : 'Apply'}
+                  </button>
+                </div>
+              </div>
+            )}
+          />
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F5F3] px-3 py-2">
-            <span className="text-[11px] font-medium text-[#8A8984]">
-              {isHi ? 'अवधि' : 'For'}
-            </span>
-            <select
-              value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-              aria-label="Trip days"
-              className="bg-transparent text-xs font-bold text-[#111110] focus:outline-none cursor-pointer"
-            >
-              {[2, 3, 4, 5, 6, 7, 10].map((d) => (
-                <option key={d} value={d}>
-                  {d} {isHi ? 'दिन' : 'days'}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CustomSelect
+            variant="inline"
+            align="right"
+            ariaLabel="Trip days"
+            prefix={isHi ? 'अवधि' : 'For'}
+            value={days}
+            onChange={(val) => setDays(val)}
+            options={[2, 3, 4, 5, 6, 7, 10, 14].map((d) => ({
+              value: d,
+              label: `${d} ${isHi ? 'दिन' : 'days'}`,
+            }))}
+            menuClassName="min-w-[140px]"
+          />
         </div>
       </div>
 

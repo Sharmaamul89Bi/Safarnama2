@@ -10,6 +10,7 @@ import { DestinationsDirectoryClient } from '@/components/editorial/Destinations
 import { Container } from '@/components/ui/Container';
 import { createServerApiClient } from '@/lib/server-api';
 import { getInternalApiUrl } from '@/lib/env';
+import { fetchWithCatalogFallback } from '@/lib/server-catalog';
 import { resolveLocale, WEB_COPY } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
@@ -65,7 +66,9 @@ export default async function DestinationsPage({
     }),
     api.getStates({ limit: 50 }),
     api.getCategories(),
-    fetch(`${getInternalApiUrl()}/api/v1/regions`, { cache: 'no-store' }).then((r) => r.json()),
+    fetchWithCatalogFallback(`${getInternalApiUrl()}/api/v1/regions`, { cache: 'no-store' }).then(
+      (r) => r.json(),
+    ),
   ]);
 
   const initialItems: DestinationSummaryDto[] =

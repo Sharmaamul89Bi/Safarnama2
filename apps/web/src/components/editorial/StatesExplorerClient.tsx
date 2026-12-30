@@ -1,9 +1,10 @@
 'use client';
 
 import type { IndianRegion, Locale, StateSummaryDto, TerritoryType } from '@safarnama/shared-types';
-import { ArrowUpRight, ChevronDown, MapPin, Search } from 'lucide-react';
+import { ArrowUpRight, MapPin, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import { WEB_COPY } from '@/lib/i18n';
 
@@ -88,22 +89,17 @@ export function StatesExplorerClient({ locale, states }: StatesExplorerClientPro
             />
           </div>
 
-          <div className="relative">
-            <select
-              aria-label="Filter by region"
-              value={regionFilter}
-              onChange={(e) => setRegionFilter(e.target.value as 'all' | IndianRegion)}
-              className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] hover:bg-[#EAEAE6] focus:outline-none cursor-pointer"
-            >
-              <option value="all">{WEB_COPY[locale].homeSections.allRegions}</option>
-              {REGIONS.map((reg) => (
-                <option key={reg} value={reg}>
-                  {reg}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-          </div>
+          <CustomSelect
+            variant="pill"
+            align="right"
+            ariaLabel="Filter by region"
+            value={regionFilter}
+            onChange={(val) => setRegionFilter(val as 'all' | IndianRegion)}
+            options={[
+              { value: 'all', label: WEB_COPY[locale].homeSections.allRegions },
+              ...REGIONS.map((reg) => ({ value: reg, label: reg })),
+            ]}
+          />
 
           <span className="px-2 text-xs font-medium tabular-nums text-[#8A8984]">
             {filtered.length} / {states.length}

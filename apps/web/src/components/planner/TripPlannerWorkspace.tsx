@@ -27,6 +27,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SafarnamaMapCanvas, type RouteStopPin } from '@/components/map/SafarnamaMapCanvas';
 import { Button } from '@/components/ui/Button';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { ErrorState } from '@/components/ui/StateFeedback';
 import { createBrowserApiClient } from '@/lib/api';
 import { WEB_COPY } from '@/lib/i18n';
@@ -562,18 +563,21 @@ export function TripPlannerWorkspace({
               >
                 {copy.originLabel}
               </label>
-              <select
-                id="planner-origin"
-                value={originLabel}
-                onChange={(e) => setOriginLabel(e.target.value)}
-                className="mt-1 w-full min-h-[40px] rounded-xl border border-[#E2E2DC] bg-[#FFFFFF] px-3 text-sm text-[#111110]"
-              >
-                {ORIGIN_HUBS.map((hub) => (
-                  <option key={hub.labelEn} value={hub.labelEn}>
-                    {locale === 'hi' ? hub.labelHi : hub.labelEn}
-                  </option>
-                ))}
-              </select>
+              <div className="mt-1">
+                <CustomSelect
+                  id="planner-origin"
+                  variant="compact"
+                  searchable
+                  searchPlaceholder={locale === 'hi' ? 'शहर खोजें…' : 'Search city…'}
+                  ariaLabel={copy.originLabel}
+                  value={originLabel}
+                  onChange={(val) => setOriginLabel(val)}
+                  options={ORIGIN_HUBS.map((hub) => ({
+                    value: hub.labelEn,
+                    label: locale === 'hi' ? hub.labelHi : hub.labelEn,
+                  }))}
+                />
+              </div>
             </div>
           </div>
 
@@ -653,16 +657,20 @@ export function TripPlannerWorkspace({
               >
                 {copy.paceLabel}
               </label>
-              <select
-                id="planner-pace"
-                value={pace}
-                onChange={(e) => setPace(e.target.value as TravelPace)}
-                className="mt-1 w-full min-h-[40px] rounded-xl border border-[#E2E2DC] bg-[#FFFFFF] px-2.5 text-xs text-[#111110]"
-              >
-                <option value="relaxed">{locale === 'hi' ? 'धीमी (Relaxed)' : 'Relaxed'}</option>
-                <option value="balanced">{locale === 'hi' ? 'संतुलित (Balanced)' : 'Balanced'}</option>
-                <option value="active">{locale === 'hi' ? 'तीव्र (Active)' : 'Active'}</option>
-              </select>
+              <div className="mt-1">
+                <CustomSelect
+                  id="planner-pace"
+                  variant="compact"
+                  ariaLabel={copy.paceLabel}
+                  value={pace}
+                  onChange={(val) => setPace(val as TravelPace)}
+                  options={[
+                    { value: 'relaxed', label: locale === 'hi' ? 'धीमी (Relaxed)' : 'Relaxed' },
+                    { value: 'balanced', label: locale === 'hi' ? 'संतुलित (Balanced)' : 'Balanced' },
+                    { value: 'active', label: locale === 'hi' ? 'तीव्र (Active)' : 'Active' },
+                  ]}
+                />
+              </div>
             </div>
 
             <div>
@@ -672,16 +680,21 @@ export function TripPlannerWorkspace({
               >
                 {copy.tierLabel}
               </label>
-              <select
-                id="planner-tier"
-                value={budgetTier}
-                onChange={(e) => setBudgetTier(e.target.value as BudgetTier)}
-                className="mt-1 w-full min-h-[40px] rounded-xl border border-[#E2E2DC] bg-[#FFFFFF] px-2.5 text-xs text-[#111110]"
-              >
-                <option value="budget">{locale === 'hi' ? 'किफ़ायती' : 'Budget'}</option>
-                <option value="midrange">{locale === 'hi' ? 'मध्यम' : 'Mid-range'}</option>
-                <option value="comfort">{locale === 'hi' ? 'आरामदायक' : 'Comfort'}</option>
-              </select>
+              <div className="mt-1">
+                <CustomSelect
+                  id="planner-tier"
+                  variant="compact"
+                  align="right"
+                  ariaLabel={copy.tierLabel}
+                  value={budgetTier}
+                  onChange={(val) => setBudgetTier(val as BudgetTier)}
+                  options={[
+                    { value: 'budget', label: locale === 'hi' ? 'किफ़ायती' : 'Budget' },
+                    { value: 'midrange', label: locale === 'hi' ? 'मध्यम' : 'Mid-range' },
+                    { value: 'comfort', label: locale === 'hi' ? 'आरामदायक' : 'Comfort' },
+                  ]}
+                />
+              </div>
             </div>
           </div>
 
@@ -693,18 +706,23 @@ export function TripPlannerWorkspace({
               >
                 {copy.transportLabel}
               </label>
-              <select
-                id="planner-transport"
-                value={transportPreference}
-                onChange={(e) => setTransportPreference(e.target.value as TransportPreference)}
-                className="mt-1 w-full min-h-[40px] rounded-xl border border-[#E2E2DC] bg-[#FFFFFF] px-2.5 text-xs text-[#111110]"
-              >
-                <option value="rail_road">{locale === 'hi' ? 'रेल + सड़क' : 'Rail + Road'}</option>
-                <option value="flight_assisted">
-                  {locale === 'hi' ? 'उड़ान + स्थानीय' : 'Flight-Assisted'}
-                </option>
-                <option value="road_self">{locale === 'hi' ? 'स्वयं सड़क यात्रा' : 'Road / Cab'}</option>
-              </select>
+              <div className="mt-1">
+                <CustomSelect
+                  id="planner-transport"
+                  variant="compact"
+                  ariaLabel={copy.transportLabel}
+                  value={transportPreference}
+                  onChange={(val) => setTransportPreference(val as TransportPreference)}
+                  options={[
+                    { value: 'rail_road', label: locale === 'hi' ? 'रेल + सड़क' : 'Rail + Road' },
+                    {
+                      value: 'flight_assisted',
+                      label: locale === 'hi' ? 'उड़ान + स्थानीय' : 'Flight-Assisted',
+                    },
+                    { value: 'road_self', label: locale === 'hi' ? 'स्वयं सड़क यात्रा' : 'Road / Cab' },
+                  ]}
+                />
+              </div>
             </div>
 
             <label className="flex items-center gap-2 text-xs text-[#111110] pt-4 cursor-pointer">

@@ -1,10 +1,10 @@
 'use client';
 
 import type { DestinationSummaryDto, Locale, StateSummaryDto } from '@safarnama/shared-types';
-import { ArrowRight, MapPin, Search } from 'lucide-react';
+import { ArrowRight, Loader2, MapPin, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { WEB_COPY } from '@/lib/i18n';
 
 interface HeroSearchAutocompleteProps {
@@ -19,8 +19,10 @@ export function HeroSearchAutocomplete({
   states,
 }: HeroSearchAutocompleteProps) {
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const copy = WEB_COPY[locale].hero;
 
   const suggestions = useMemo(() => {
@@ -35,7 +37,7 @@ export function HeroSearchAutocomplete({
     const matchedDest = initialDestinations
       .filter((d) => {
         const hay =
-          `${d.name} ${d.tagline} ${d.stateNameEn} ${d.stateNameHi} ${d.primaryCategorySlug}`.toLowerCase();
+          `${d.name} ${d.tagline} ${d.stateNameEn} ${d.stateNameHi} ${d.primaryCategorySlug} ${d.overview} ${d.slug}`.toLowerCase();
         return hay.includes(trimmed);
       })
       .slice(0, 5);
@@ -50,14 +52,19 @@ export function HeroSearchAutocomplete({
     return { destinations: matchedDest, states: matchedStates };
   }, [initialDestinations, query, states]);
 
+  function runSearch() {
+    const trimmed = query.trim();
+    setFocused(false);
+    setSubmitting(true);
+    const target = trimmed
+      ? `/${locale}/destinations?q=${encodeURIComponent(trimmed)}`
+      : `/${locale}/destinations`;
+    router.push(target);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) {
-      router.push(`/${locale}/destinations`);
-      return;
-    }
-    router.push(`/${locale}/destinations?q=${encodeURIComponent(trimmed)}`);
+    runSearch();
   }
 
   const showDropdown =
@@ -73,6 +80,7 @@ export function HeroSearchAutocomplete({
       >
         <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[#8A8984]" />
         <input
+          ref={inputRef}
           type="search"
           value={query}
           onFocus={() => setFocused(true)}
@@ -86,16 +94,22 @@ export function HeroSearchAutocomplete({
         />
         <button
           type="submit"
+          onMouseDown={(e) => e.preventDefault()}
           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#111110] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#2a2a28] cursor-pointer whitespace-nowrap shrink-0"
         >
           <span>{copy.searchButton}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          {submitting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <ArrowRight className="h-3.5 w-3.5" />
+          )}
         </button>
       </form>
 
       {showDropdown ? (
         <div
           role="listbox"
+          onMouseDown={(e) => e.preventDefault()}
           className="absolute left-0 right-0 z-30 mt-2.5 overflow-hidden rounded-3xl bg-white p-2 shadow-[0_20px_50px_rgba(17,17,16,0.16)] ring-1 ring-black/[0.06]"
         >
           {suggestions.destinations.length > 0 ? (

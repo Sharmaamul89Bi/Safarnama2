@@ -27,6 +27,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { INDIA_MAJOR_HUBS } from '@/components/editorial/NearbyTripFinder';
 import { SafeEditorialImage } from '@/components/editorial/SafeEditorialImage';
 import { Button } from '@/components/ui/Button';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import { WEB_COPY } from '@/lib/i18n';
 import { useTravelTracker } from '@/lib/useTravelTracker';
@@ -299,53 +300,77 @@ export function MapDiscoveryWorkspace({
             >
               {isHi ? 'इस शहर के आसपास खोजें' : 'Near a City'}
             </label>
-            <select
-              id="map-hub-filter"
-              value={selectedHubId}
-              onChange={(e) => {
-                const val = e.target.value;
-                setCustomAnchor(null);
-                setSelectedHubId(val);
-                if (val) {
-                  const found = INDIA_MAJOR_HUBS.find((h) => h.id === val);
-                  if (found) {
-                    setFocusCenter(found.coordinates);
-                    setFocusZoom(5.9);
+            <div className="mt-1">
+              <CustomSelect
+                id="map-hub-filter"
+                variant="compact"
+                searchable
+                searchPlaceholder={isHi ? 'शहर खोजें…' : 'Search city…'}
+                ariaLabel={isHi ? 'इस शहर के आसपास खोजें' : 'Near a City'}
+                value={selectedHubId}
+                onChange={(val) => {
+                  setCustomAnchor(null);
+                  setSelectedHubId(val);
+                  if (val) {
+                    const found = INDIA_MAJOR_HUBS.find((h) => h.id === val);
+                    if (found) {
+                      setFocusCenter(found.coordinates);
+                      setFocusZoom(5.9);
+                    }
+                  } else {
+                    setFocusCenter(mapConfig.defaultCenter);
+                    setFocusZoom(mapConfig.defaultZoom);
                   }
-                } else {
-                  setFocusCenter(mapConfig.defaultCenter);
-                  setFocusZoom(mapConfig.defaultZoom);
-                }
-              }}
-              className="mt-1 h-10 w-full rounded-xl bg-white px-3 text-xs font-semibold text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-            >
-              <option value="">{isHi ? 'संपूर्ण भारत' : 'All of India'}</option>
-              {INDIA_MAJOR_HUBS.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {isHi ? h.labelHi : h.labelEn}
-                </option>
-              ))}
-            </select>
+                }}
+                options={[
+                  { value: '', label: isHi ? 'संपूर्ण भारत' : 'All of India' },
+                  ...INDIA_MAJOR_HUBS.map((h) => ({
+                    value: h.id,
+                    label: isHi ? h.labelHi : h.labelEn,
+                  })),
+                ]}
+              />
+            </div>
           </div>
 
-          {/* Radius Slider */}
+          {/* Radius Slider + Manual Input (up to 4000 km) */}
           <div className="lg:col-span-2">
-            <label
-              htmlFor="map-radius-slider"
-              className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8A8984]"
-            >
-              {isHi ? 'दूरी' : 'Radius'}:{' '}
-              <span className="tabular-nums text-[#111110]">{radiusKm} km</span>
-            </label>
+            <div className="flex items-center justify-between gap-1">
+              <label
+                htmlFor="map-radius-input"
+                className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8A8984]"
+              >
+                {isHi ? 'दूरी' : 'Radius'}
+              </label>
+              <div className="flex items-center gap-0.5">
+                <input
+                  id="map-radius-input"
+                  type="number"
+                  min={10}
+                  max={4000}
+                  step={50}
+                  value={radiusKm}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (Number.isFinite(n) && n >= 10) {
+                      setRadiusKm(Math.min(4000, Math.round(n)));
+                    }
+                  }}
+                  aria-label="Radius in km"
+                  className="h-5 w-14 rounded bg-white px-1 text-right font-mono text-[11px] font-bold tabular-nums text-[#111110] ring-1 ring-black/[0.08] focus:outline-none focus:ring-[#C2410C]"
+                />
+                <span className="text-[10px] font-semibold text-[#8A8984]">km</span>
+              </div>
+            </div>
             <input
               id="map-radius-slider"
               type="range"
-              min={100}
-              max={1000}
+              min={50}
+              max={2000}
               step={50}
-              value={radiusKm}
+              value={Math.min(2000, radiusKm)}
               onChange={(e) => setRadiusKm(Number(e.target.value))}
-              className="mt-3 w-full accent-[#C2410C] cursor-pointer"
+              className="mt-2.5 w-full accent-[#C2410C] cursor-pointer"
             />
           </div>
 
@@ -357,32 +382,36 @@ export function MapDiscoveryWorkspace({
             >
               {copy.stateFilter}
             </label>
-            <select
-              id="map-state-filter"
-              value={stateCode}
-              onChange={(e) => {
-                const val = e.target.value;
-                setStateCode(val);
-                if (val) {
-                  const st = states.find((s) => s.code === val);
-                  if (st) {
-                    setFocusCenter(st.centroid);
-                    setFocusZoom(5.9);
+            <div className="mt-1">
+              <CustomSelect
+                id="map-state-filter"
+                variant="compact"
+                searchable
+                searchPlaceholder={isHi ? 'राज्य खोजें…' : 'Search state…'}
+                ariaLabel={copy.stateFilter}
+                value={stateCode}
+                onChange={(val) => {
+                  setStateCode(val);
+                  if (val) {
+                    const st = states.find((s) => s.code === val);
+                    if (st) {
+                      setFocusCenter(st.centroid);
+                      setFocusZoom(5.9);
+                    }
+                  } else {
+                    setFocusCenter(mapConfig.defaultCenter);
+                    setFocusZoom(mapConfig.defaultZoom);
                   }
-                } else {
-                  setFocusCenter(mapConfig.defaultCenter);
-                  setFocusZoom(mapConfig.defaultZoom);
-                }
-              }}
-              className="mt-1 h-10 w-full rounded-xl bg-white px-3 text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-            >
-              <option value="">{WEB_COPY[locale].statesPage.allTypes}</option>
-              {states.map((st) => (
-                <option key={st.code} value={st.code}>
-                  {isHi ? st.nameHi : st.nameEn}
-                </option>
-              ))}
-            </select>
+                }}
+                options={[
+                  { value: '', label: WEB_COPY[locale].statesPage.allTypes },
+                  ...states.map((st) => ({
+                    value: st.code,
+                    label: isHi ? st.nameHi : st.nameEn,
+                  })),
+                ]}
+              />
+            </div>
           </div>
 
           {/* Category Filter */}
@@ -393,19 +422,23 @@ export function MapDiscoveryWorkspace({
             >
               {copy.categoryFilter}
             </label>
-            <select
-              id="map-cat-filter"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="mt-1 h-10 w-full rounded-xl bg-white px-3 text-xs font-medium text-[#111110] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-            >
-              <option value="">{WEB_COPY[locale].homeSections.allCategories}</option>
-              {categories.map((cat) => (
-                <option key={cat.slug} value={cat.slug}>
-                  {isHi ? cat.labelHi : cat.labelEn}
-                </option>
-              ))}
-            </select>
+            <div className="mt-1">
+              <CustomSelect
+                id="map-cat-filter"
+                variant="compact"
+                align="right"
+                ariaLabel={copy.categoryFilter}
+                value={category}
+                onChange={(val) => setCategory(val)}
+                options={[
+                  { value: '', label: WEB_COPY[locale].homeSections.allCategories },
+                  ...categories.map((cat) => ({
+                    value: cat.slug,
+                    label: isHi ? cat.labelHi : cat.labelEn,
+                  })),
+                ]}
+              />
+            </div>
           </div>
 
           {/* GPS Locate + Clear */}

@@ -5,8 +5,8 @@ import type {
   Locale,
   TourismCategoryDto,
 } from '@safarnama/shared-types';
-import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState, ErrorState } from '@/components/ui/StateFeedback';
 import { createBrowserApiClient } from '@/lib/api';
 import { WEB_COPY } from '@/lib/i18n';
@@ -101,39 +101,34 @@ export function VisualDiscoveryAtlas({
 
         {/* Sleek single-line pill controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <select
-              aria-label={locale === 'hi' ? 'भौगोलिक क्षेत्र' : 'Geographical Region'}
-              value={selectedRegion}
-              onChange={(e) => setSelectedRegion(e.target.value)}
-              className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-            >
-              <option value="">{copy.allRegions}</option>
-              {regions.map((r) => (
-                <option key={r.slug} value={r.slug}>
-                  {locale === 'hi' ? r.nameHi : r.nameEn}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-          </div>
+          <CustomSelect
+            variant="pill"
+            ariaLabel={locale === 'hi' ? 'भौगोलिक क्षेत्र' : 'Geographical Region'}
+            value={selectedRegion}
+            onChange={(val) => setSelectedRegion(val)}
+            options={[
+              { value: '', label: copy.allRegions },
+              ...regions.map((r) => ({
+                value: r.slug,
+                label: locale === 'hi' ? r.nameHi : r.nameEn,
+              })),
+            ]}
+          />
 
-          <div className="relative">
-            <select
-              aria-label={locale === 'hi' ? 'पर्यटन विषय' : 'Tourism Theme'}
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-9 appearance-none rounded-full bg-[#F5F5F3] pl-4 pr-9 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] focus:outline-none focus:ring-2 focus:ring-[#111110]/15 cursor-pointer"
-            >
-              <option value="">{copy.allCategories}</option>
-              {highlightedCategories.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {locale === 'hi' ? c.labelHi : c.labelEn}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5D58]" />
-          </div>
+          <CustomSelect
+            variant="pill"
+            align="right"
+            ariaLabel={locale === 'hi' ? 'पर्यटन विषय' : 'Tourism Theme'}
+            value={selectedCategory}
+            onChange={(val) => setSelectedCategory(val)}
+            options={[
+              { value: '', label: copy.allCategories },
+              ...highlightedCategories.map((c) => ({
+                value: c.slug,
+                label: locale === 'hi' ? c.labelHi : c.labelEn,
+              })),
+            ]}
+          />
         </div>
       </div>
 

@@ -25,6 +25,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { createBrowserApiClient } from '@/lib/api';
 import { WEB_COPY } from '@/lib/i18n';
 
@@ -353,54 +354,53 @@ export function AssistantWorkspace({ locale }: AssistantWorkspaceProps) {
           </div>
 
           <div className="grid grid-cols-3 gap-3 rounded-2xl border border-[#EAEAE6] bg-[#F5F5F3] p-3 text-xs shrink-0">
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5E5D58]">
                 {copy.originLabel}
               </span>
-              <select
+              <CustomSelect
+                variant="compact"
+                ariaLabel={copy.originLabel}
                 value={originLabel}
-                onChange={(e) => setOriginLabel(e.target.value)}
-                className="w-full rounded border border-[#E2E2DC] bg-[#FFFFFF] px-2 py-1.5 text-xs font-medium text-[#111110]"
-              >
-                {ORIGIN_HUBS.map((hub) => (
-                  <option key={hub} value={hub}>
-                    {hub}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(val) => setOriginLabel(val)}
+                options={ORIGIN_HUBS.map((hub) => ({ value: hub, label: hub }))}
+              />
+            </div>
 
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5E5D58]">
                 {copy.tierLabel}
               </span>
-              <select
+              <CustomSelect
+                variant="compact"
+                ariaLabel={copy.tierLabel}
                 value={budgetTier}
-                onChange={(e) => setBudgetTier(e.target.value as BudgetTier)}
-                className="w-full rounded border border-[#E2E2DC] bg-[#FFFFFF] px-2 py-1.5 text-xs font-medium text-[#111110]"
-              >
-                <option value="budget">{locale === 'hi' ? 'किफ़ायती' : 'Budget'}</option>
-                <option value="midrange">{locale === 'hi' ? 'मध्यम' : 'Midrange'}</option>
-                <option value="comfort">{locale === 'hi' ? 'आरामदायक' : 'Comfort'}</option>
-              </select>
-            </label>
+                onChange={(val) => setBudgetTier(val as BudgetTier)}
+                options={[
+                  { value: 'budget', label: locale === 'hi' ? 'किफ़ायती' : 'Budget' },
+                  { value: 'midrange', label: locale === 'hi' ? 'मध्यम' : 'Midrange' },
+                  { value: 'comfort', label: locale === 'hi' ? 'आरामदायक' : 'Comfort' },
+                ]}
+              />
+            </div>
 
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5E5D58]">
                 {copy.daysLabel}
               </span>
-              <select
+              <CustomSelect
+                variant="compact"
+                align="right"
+                ariaLabel={copy.daysLabel}
                 value={preferredDays}
-                onChange={(e) => setPreferredDays(Number(e.target.value))}
-                className="w-full rounded border border-[#E2E2DC] bg-[#FFFFFF] px-2 py-1.5 text-xs font-medium tabular-nums text-[#111110]"
-              >
-                {[2, 3, 4, 5, 6, 7, 8, 10].map((d) => (
-                  <option key={d} value={d}>
-                    {d} {locale === 'hi' ? 'दिन' : 'Days'}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(val) => setPreferredDays(val)}
+                options={[2, 3, 4, 5, 6, 7, 8, 10, 14].map((d) => ({
+                  value: d,
+                  label: `${d} ${locale === 'hi' ? 'दिन' : 'Days'}`,
+                }))}
+                menuClassName="min-w-[120px]"
+              />
+            </div>
           </div>
         </div>
       </header>
