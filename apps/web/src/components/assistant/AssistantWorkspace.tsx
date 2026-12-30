@@ -405,13 +405,16 @@ export function AssistantWorkspace({ locale }: AssistantWorkspaceProps) {
         </div>
       </header>
 
-      {/* Main Split Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* Main Split Workspace (equal heights on desktop) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
         {/* Left Conversation Pane */}
-        <section className="lg:col-span-8 space-y-5" aria-label="AI conversation workspace">
-          <div className="rounded-2xl border border-[#EAEAE6] bg-[#FFFFFF] p-5 sm:p-6 min-h-[420px] space-y-6">
+        <section
+          className="lg:col-span-8 flex flex-col gap-4 min-h-0"
+          aria-label="AI conversation workspace"
+        >
+          <div className="flex-1 flex flex-col rounded-2xl border border-[#EAEAE6] bg-[#FFFFFF] p-5 sm:p-6 min-h-[420px] space-y-6">
             {messages.length === 0 ? (
-              <div className="py-10 text-center max-w-xl mx-auto space-y-3">
+              <div className="my-auto py-10 text-center max-w-xl mx-auto space-y-3">
                 <Sparkles className="mx-auto h-7 w-7 text-[#C2410C]" />
                 <h2 className="font-display tracking-[-0.025em] text-2xl font-semibold text-[#111110]">
                   {copy.emptyConversationTitle}
@@ -673,7 +676,7 @@ export function AssistantWorkspace({ locale }: AssistantWorkspaceProps) {
         </section>
 
         {/* Right Guidance & Safety Rail */}
-        <aside className="lg:col-span-4 space-y-5">
+        <aside className="lg:col-span-4 flex flex-col justify-between gap-5">
           <section className="rounded-2xl border border-[#EAEAE6] bg-[#F5F5F3] p-5 space-y-3">
             <h2 className="font-display tracking-[-0.025em] text-xl font-semibold text-[#111110]">
               {copy.suggestionsHeading}

@@ -32,6 +32,7 @@ interface SafarnamaMapCanvasProps {
   routeStops?: RouteStopPin[];
   onSelectDestination?: (slug: string) => void;
   heightClassName?: string;
+  fillHeight?: boolean;
 }
 
 const VB_WIDTH = 680;
@@ -73,6 +74,7 @@ export function SafarnamaMapCanvas({
   routeStops = [],
   onSelectDestination,
   heightClassName = 'h-[540px]',
+  fillHeight = false,
 }: SafarnamaMapCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -313,10 +315,16 @@ export function SafarnamaMapCanvas({
   const invScale = 1 / zoom;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#F0F2F5] ring-1 ring-black/[0.05]">
+    <div
+      className={`relative overflow-hidden rounded-3xl bg-[#F0F2F5] ring-1 ring-black/[0.05] ${
+        fillHeight ? 'flex h-full flex-col' : ''
+      }`}
+    >
       <div
         ref={wrapperRef}
-        className={`relative w-full overflow-hidden select-none touch-none ${heightClassName}`}
+        className={`relative w-full overflow-hidden select-none touch-none ${
+          fillHeight ? `flex-1 min-h-[380px]` : heightClassName
+        }`}
       >
         <svg
           ref={svgRef}

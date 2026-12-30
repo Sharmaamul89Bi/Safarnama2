@@ -126,6 +126,7 @@ export function TripPlannerWorkspace({
     }
     return ['jaipur', 'varanasi'].filter((s) => destinations.some((d) => d.slug === s));
   });
+  const [cityFilter, setCityFilter] = useState('');
   const [totalDays, setTotalDays] = useState(
     initialSharedTrip?.totalDays ?? defaultPreset?.totalDays ?? 5,
   );
@@ -512,13 +513,13 @@ export function TripPlannerWorkspace({
       ) : null}
 
       {/* Top Grid: Trip Configuration + Route Visualization */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-stretch">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void handleGeneratePreview();
           }}
-          className="lg:col-span-6 rounded-2xl border border-[#EAEAE6] bg-[#F5F5F3] p-6 space-y-5"
+          className="lg:col-span-6 flex flex-col rounded-3xl border border-[#EAEAE6] bg-[#F5F5F3] p-6 space-y-5"
         >
           {/* Presets */}
           <div>
@@ -581,33 +582,56 @@ export function TripPlannerWorkspace({
             </div>
           </div>
 
-          {/* Destination Multi-Select */}
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5E5D58]">
-              {copy.destinationsLabel}
-            </p>
-            <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {destinations.map((dest) => {
-                const checked = selectedSlugs.includes(dest.slug);
-                return (
-                  <label
-                    key={dest.slug}
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs cursor-pointer transition-colors ${
-                      checked
-                        ? 'border-[#111110] bg-[#FFFFFF] font-semibold text-[#111110]'
-                        : 'border-[#E2E2DC] bg-[#FFFFFF]/60 text-[#5E5D58]'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleSlug(dest.slug)}
-                      className="accent-[#C2410C]"
-                    />
-                    <span className="truncate">{dest.name}</span>
-                  </label>
-                );
-              })}
+          {/* Destination Multi-Select (only the cities list scrolls) */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5E5D58]">
+                {copy.destinationsLabel} ({selectedSlugs.length})
+              </p>
+              <input
+                type="search"
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.preventDefault();
+                }}
+                placeholder={locale === 'hi' ? 'शहर खोजें…' : 'Filter cities…'}
+                aria-label="Filter cities"
+                className="h-8 w-44 rounded-full bg-white px-3 text-xs text-[#111110] placeholder:text-[#8A8984] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#111110]/15"
+              />
+            </div>
+            <div className="h-[220px] overflow-y-auto overscroll-contain rounded-2xl bg-white/70 p-2 ring-1 ring-black/[0.05]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {destinations
+                  .filter((dest) => {
+                    const q = cityFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return `${dest.name} ${dest.stateNameEn} ${dest.stateNameHi} ${dest.slug}`
+                      .toLowerCase()
+                      .includes(q);
+                  })
+                  .map((dest) => {
+                    const checked = selectedSlugs.includes(dest.slug);
+                    return (
+                      <label
+                        key={dest.slug}
+                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-[#111110] bg-[#FFFFFF] font-semibold text-[#111110]'
+                            : 'border-[#E2E2DC] bg-[#FFFFFF]/80 text-[#5E5D58] hover:border-[#11110]/40'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleSlug(dest.slug)}
+                          className="accent-[#C2410C] shrink-0"
+                        />
+                        <span className="truncate">{dest.name}</span>
+                      </label>
+                    );
+                  })}
+              </div>
             </div>
           </div>
 
@@ -770,8 +794,8 @@ export function TripPlannerWorkspace({
           </div>
         </form>
 
-        {/* Map Route Visualization */}
-        <div className="lg:col-span-6 space-y-3">
+        {/* Map Route Visualization (matches left form height) */}
+        <div className="lg:col-span-6 flex flex-col gap-3 min-h-0">
           <div className="flex items-center justify-between">
             <h2 className="font-display tracking-[-0.025em] text-2xl font-semibold text-[#111110]">
               {copy.routeMapTitle}
@@ -783,14 +807,17 @@ export function TripPlannerWorkspace({
             ) : null}
           </div>
 
-          <SafarnamaMapCanvas
-            config={mapConfig}
-            destinations={routeMapProps.mapDests}
-            anchorPoint={{ label: originHub.labelEn, coordinates: originHub.coordinates }}
-            routeLineCoordinates={routeMapProps.line}
-            routeStops={routeMapProps.stops}
-            heightClassName="h-[380px]"
-          />
+          <div className="flex-1 min-h-[420px]">
+            <SafarnamaMapCanvas
+              config={mapConfig}
+              destinations={routeMapProps.mapDests}
+              anchorPoint={{ label: originHub.labelEn, coordinates: originHub.coordinates }}
+              routeLineCoordinates={routeMapProps.line}
+              routeStops={routeMapProps.stops}
+              heightClassName="h-[420px]"
+              fillHeight
+            />
+          </div>
 
           <p className="text-[11px] text-[#5E5D58]">{copy.nonLiveNotice}</p>
         </div>

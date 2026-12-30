@@ -502,9 +502,13 @@ export function MapDiscoveryWorkspace({
         </Button>
       </div>
 
-      {/* Synchronized Split Map + Detail Panel */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <div className={`lg:col-span-7 ${mobileView === 'map' ? 'block' : 'hidden lg:block'}`}>
+      {/* Synchronized Split Map + Detail Panel (equal heights on desktop) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:h-[740px]">
+        <div
+          className={`lg:col-span-7 lg:flex lg:flex-col lg:min-h-0 ${
+            mobileView === 'map' ? 'block' : 'hidden lg:flex'
+          }`}
+        >
           <SafarnamaMapCanvas
             config={mapConfig}
             destinations={filteredDestinations}
@@ -517,16 +521,19 @@ export function MapDiscoveryWorkspace({
             focusZoom={focusZoom}
             anchorPoint={activeAnchor}
             onSelectDestination={(slug) => setSelectedSlug(slug)}
-            heightClassName="h-[560px]"
+            heightClassName="h-[540px]"
+            fillHeight
           />
         </div>
 
         <div
-          className={`lg:col-span-5 space-y-4 ${mobileView === 'list' ? 'block' : 'hidden lg:block'}`}
+          className={`lg:col-span-5 flex flex-col gap-4 lg:min-h-0 ${
+            mobileView === 'list' ? 'flex' : 'hidden lg:flex'
+          }`}
         >
           {/* Selected Destination Preview Card */}
           {selectedDestination ? (
-            <article className="overflow-hidden rounded-3xl bg-white ring-1 ring-black/[0.06] shadow-[0_8px_30px_rgba(17,17,16,0.04)]">
+            <article className="shrink-0 overflow-hidden rounded-3xl bg-white ring-1 ring-black/[0.06] shadow-[0_8px_30px_rgba(17,17,16,0.04)]">
               <div className="relative aspect-[16/9] overflow-hidden bg-[#F5F5F3]">
                 <SafeEditorialImage
                   src={selectedDestination.heroImageUrl}
@@ -656,9 +663,9 @@ export function MapDiscoveryWorkspace({
             <EmptyState title={feedback.emptyTitle} body={feedback.emptyBody} />
           )}
 
-          {/* Synchronized Scrollable Place List */}
+          {/* Synchronized Scrollable Place List (fills remaining column height) */}
           {filteredDestinations.length > 0 ? (
-            <div className="max-h-[240px] space-y-1.5 overflow-y-auto rounded-3xl bg-[#F5F5F3] p-3">
+            <div className="min-h-[180px] max-h-[300px] lg:max-h-none lg:flex-1 space-y-1.5 overflow-y-auto rounded-3xl bg-[#F5F5F3] p-3">
               {filteredDestinations.map((dest) => {
                 const isSelected = dest.slug === selectedDestination?.slug;
                 const isVisited = tracker.isVisited(dest.slug);
