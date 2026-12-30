@@ -3,7 +3,7 @@
 import type { IndianRegion, Locale, StateSummaryDto, TerritoryType } from '@safarnama/shared-types';
 import { ArrowUpRight, MapPin, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import { WEB_COPY } from '@/lib/i18n';
@@ -30,9 +30,10 @@ export function StatesExplorerClient({ locale, states }: StatesExplorerClientPro
   const [territoryFilter, setTerritoryFilter] = useState<'all' | TerritoryType>('all');
   const [regionFilter, setRegionFilter] = useState<'all' | IndianRegion>('all');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return states.filter((s) => {
       if (territoryFilter !== 'all' && s.territoryType !== territoryFilter) return false;
       if (regionFilter !== 'all' && s.region !== regionFilter) return false;
@@ -43,7 +44,7 @@ export function StatesExplorerClient({ locale, states }: StatesExplorerClientPro
       }
       return true;
     });
-  }, [states, territoryFilter, regionFilter, query]);
+  }, [states, territoryFilter, regionFilter, deferredQuery]);
 
   return (
     <div className="space-y-8">

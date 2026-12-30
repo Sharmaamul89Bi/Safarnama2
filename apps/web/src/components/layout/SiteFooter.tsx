@@ -3,6 +3,7 @@ import { Compass } from 'lucide-react';
 import Link from 'next/link';
 import { WEB_COPY } from '@/lib/i18n';
 import { Container } from '../ui/Container';
+import { TravellerJourneyStrip } from './TravellerJourneyStrip';
 
 interface SiteFooterProps {
   locale: Locale;
@@ -15,6 +16,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
 
   return (
     <footer className="mt-24 bg-[#F5F5F3] text-[#111110]">
+      <TravellerJourneyStrip locale={locale} />
       <Container className="py-16">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Brand summary */}

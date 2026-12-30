@@ -88,16 +88,31 @@ export function useTravelTracker() {
 
   const visitedSet = useMemo(() => new Set(state.visited), [state.visited]);
   const wishlistSet = useMemo(() => new Set(state.wishlist), [state.wishlist]);
+  const isVisited = useCallback((slug: string) => visitedSet.has(slug), [visitedSet]);
+  const isWishlisted = useCallback((slug: string) => wishlistSet.has(slug), [wishlistSet]);
 
-  return {
-    hydrated,
-    visited: state.visited,
-    wishlist: state.wishlist,
-    visitedSet,
-    wishlistSet,
-    isVisited: useCallback((slug: string) => visitedSet.has(slug), [visitedSet]),
-    isWishlisted: useCallback((slug: string) => wishlistSet.has(slug), [wishlistSet]),
-    toggleVisited,
-    toggleWishlist,
-  };
+  return useMemo(
+    () => ({
+      hydrated,
+      visited: state.visited,
+      wishlist: state.wishlist,
+      visitedSet,
+      wishlistSet,
+      isVisited,
+      isWishlisted,
+      toggleVisited,
+      toggleWishlist,
+    }),
+    [
+      hydrated,
+      state.visited,
+      state.wishlist,
+      visitedSet,
+      wishlistSet,
+      isVisited,
+      isWishlisted,
+      toggleVisited,
+      toggleWishlist,
+    ],
+  );
 }

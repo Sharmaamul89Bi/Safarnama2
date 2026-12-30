@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { INDIA_MAJOR_HUBS } from '@/components/editorial/NearbyTripFinder';
 import { SafeEditorialImage } from '@/components/editorial/SafeEditorialImage';
 import { Button } from '@/components/ui/Button';
@@ -109,6 +109,43 @@ export function MapDiscoveryWorkspace({
       }
     }
   }, [initialHubId, initialStateCode, states]);
+
+  const handleSelectDestination = useCallback((slug: string) => {
+    setSelectedSlug(slug);
+  }, []);
+
+  const hubOptions = useMemo(
+    () => [
+      { value: '', label: isHi ? 'संपूर्ण भारत' : 'All of India' },
+      ...INDIA_MAJOR_HUBS.map((h) => ({
+        value: h.id,
+        label: isHi ? h.labelHi : h.labelEn,
+      })),
+    ],
+    [isHi],
+  );
+
+  const stateOptions = useMemo(
+    () => [
+      { value: '', label: WEB_COPY[locale].statesPage.allTypes },
+      ...states.map((st) => ({
+        value: st.code,
+        label: isHi ? st.nameHi : st.nameEn,
+      })),
+    ],
+    [isHi, locale, states],
+  );
+
+  const categoryOptions = useMemo(
+    () => [
+      { value: '', label: WEB_COPY[locale].homeSections.allCategories },
+      ...categories.map((cat) => ({
+        value: cat.slug,
+        label: isHi ? cat.labelHi : cat.labelEn,
+      })),
+    ],
+    [categories, isHi, locale],
+  );
 
   // Compute progress metrics across ALL 102 destinations & 36 states
   const stats = useMemo(() => {
@@ -323,13 +360,7 @@ export function MapDiscoveryWorkspace({
                     setFocusZoom(mapConfig.defaultZoom);
                   }
                 }}
-                options={[
-                  { value: '', label: isHi ? 'संपूर्ण भारत' : 'All of India' },
-                  ...INDIA_MAJOR_HUBS.map((h) => ({
-                    value: h.id,
-                    label: isHi ? h.labelHi : h.labelEn,
-                  })),
-                ]}
+                options={hubOptions}
               />
             </div>
           </div>
@@ -404,13 +435,7 @@ export function MapDiscoveryWorkspace({
                     setFocusZoom(mapConfig.defaultZoom);
                   }
                 }}
-                options={[
-                  { value: '', label: WEB_COPY[locale].statesPage.allTypes },
-                  ...states.map((st) => ({
-                    value: st.code,
-                    label: isHi ? st.nameHi : st.nameEn,
-                  })),
-                ]}
+                options={stateOptions}
               />
             </div>
           </div>
@@ -431,13 +456,7 @@ export function MapDiscoveryWorkspace({
                 ariaLabel={copy.categoryFilter}
                 value={category}
                 onChange={(val) => setCategory(val)}
-                options={[
-                  { value: '', label: WEB_COPY[locale].homeSections.allCategories },
-                  ...categories.map((cat) => ({
-                    value: cat.slug,
-                    label: isHi ? cat.labelHi : cat.labelEn,
-                  })),
-                ]}
+                options={categoryOptions}
               />
             </div>
           </div>
@@ -520,7 +539,7 @@ export function MapDiscoveryWorkspace({
             focusCenter={focusCenter}
             focusZoom={focusZoom}
             anchorPoint={activeAnchor}
-            onSelectDestination={(slug) => setSelectedSlug(slug)}
+            onSelectDestination={handleSelectDestination}
             heightClassName="h-[540px]"
             fillHeight
           />

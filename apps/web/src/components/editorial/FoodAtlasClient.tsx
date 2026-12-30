@@ -3,7 +3,7 @@
 import type { IndianRegion, Locale } from '@safarnama/shared-types';
 import { ArrowUpRight, Search, Utensils } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { SafeEditorialImage } from './SafeEditorialImage';
 import { EmptyState } from '@/components/ui/StateFeedback';
 import type { StateCuisineEntry } from '@/data/state-cuisines';
@@ -31,9 +31,10 @@ export function FoodAtlasClient({ locale, entries }: FoodAtlasClientProps) {
   const [region, setRegion] = useState<'all' | IndianRegion>('all');
   const [diet, setDiet] = useState<DietFilter>('all');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return entries.filter((item) => {
       if (region !== 'all' && item.region !== region) return false;
       if (q) {
@@ -55,7 +56,7 @@ export function FoodAtlasClient({ locale, entries }: FoodAtlasClientProps) {
       }
       return true;
     });
-  }, [entries, region, query]);
+  }, [entries, region, deferredQuery]);
 
   return (
     <div className="space-y-10">

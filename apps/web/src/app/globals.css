@@ -60,6 +60,92 @@
   }
 }
 
+@keyframes safarnama-drive {
+  0% {
+    transform: translateX(-110px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 80px));
+  }
+}
+
+@keyframes safarnama-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes safarnama-drift {
+  0% {
+    transform: translateX(-12%);
+  }
+  100% {
+    transform: translateX(112%);
+  }
+}
+
+@keyframes safarnama-compass-sway {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes safarnama-plane-float {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(-4deg);
+  }
+  50% {
+    transform: translate(3px, -5px) rotate(3deg);
+  }
+}
+
+.safarnama-road-vehicle {
+  animation: safarnama-drive 26s linear infinite;
+  will-change: transform;
+}
+
+.safarnama-road-vehicle-fast {
+  animation: safarnama-drive 11s linear infinite;
+  will-change: transform;
+}
+
+.safarnama-road-vehicle-paused {
+  animation-play-state: paused;
+}
+
+.safarnama-bob {
+  animation: safarnama-bob 0.85s ease-in-out infinite;
+}
+
+.safarnama-cloud-slow {
+  animation: safarnama-drift 48s linear infinite;
+  will-change: transform;
+}
+
+.safarnama-cloud-mid {
+  animation: safarnama-drift 34s linear infinite;
+  animation-delay: -14s;
+  will-change: transform;
+}
+
+.safarnama-compass-sway {
+  animation: safarnama-compass-sway 3.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.safarnama-plane-float {
+  animation: safarnama-plane-float 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

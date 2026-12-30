@@ -3,7 +3,7 @@
 import { haversineKm, type DestinationSummaryDto, type GeoPoint, type Locale } from '@safarnama/shared-types';
 import { ArrowUpRight, Bookmark, Calendar, Check, MapPin, Navigation, Route } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { SafeEditorialImage } from './SafeEditorialImage';
 import { useTravelTracker } from '@/lib/useTravelTracker';
@@ -48,11 +48,34 @@ export function NearbyTripFinder({ locale, destinations }: NearbyTripFinderProps
 
   const PRESET_RADII = [150, 200, 250, 350, 500, 750, 1000, 1500, 2000];
 
-  function applyRadius(raw: number) {
+  const applyRadius = useCallback((raw: number) => {
     const clamped = Math.max(10, Math.min(4000, Math.round(raw)));
     setRadiusKm(clamped);
     setCustomRadiusInput(String(clamped));
-  }
+  }, []);
+
+  const hubOptions = useMemo(
+    () =>
+      INDIA_MAJOR_HUBS.map((h) => ({
+        value: h.id,
+        label: isHi ? h.labelHi : h.labelEn,
+      })),
+    [isHi],
+  );
+
+  const radiusOptions = useMemo(
+    () => PRESET_RADII.map((r) => ({ value: r, label: `${r} km` })),
+    [],
+  );
+
+  const dayOptions = useMemo(
+    () =>
+      [2, 3, 4, 5, 6, 7, 10, 14].map((d) => ({
+        value: d,
+        label: `${d} ${isHi ? 'दिन' : 'days'}`,
+      })),
+    [isHi],
+  );
 
   const hub = useMemo(
     () => INDIA_MAJOR_HUBS.find((h) => h.id === hubId) ?? INDIA_MAJOR_HUBS[0]!,
@@ -112,10 +135,7 @@ export function NearbyTripFinder({ locale, destinations }: NearbyTripFinderProps
             icon={<MapPin className="h-3.5 w-3.5 text-[#C2410C]" />}
             value={hubId}
             onChange={(val) => setHubId(val)}
-            options={INDIA_MAJOR_HUBS.map((h) => ({
-              value: h.id,
-              label: isHi ? h.labelHi : h.labelEn,
-            }))}
+            options={hubOptions}
             menuClassName="min-w-[210px]"
           />
 
@@ -126,10 +146,7 @@ export function NearbyTripFinder({ locale, destinations }: NearbyTripFinderProps
             value={radiusKm}
             displayLabel={`${radiusKm} km`}
             onChange={(val) => applyRadius(val)}
-            options={PRESET_RADII.map((r) => ({
-              value: r,
-              label: `${r} km`,
-            }))}
+            options={radiusOptions}
             menuClassName="min-w-[220px]"
             menuFooter={(close) => (
               <div className="space-y-1.5">
@@ -182,10 +199,7 @@ export function NearbyTripFinder({ locale, destinations }: NearbyTripFinderProps
             prefix={isHi ? 'अवधि' : 'For'}
             value={days}
             onChange={(val) => setDays(val)}
-            options={[2, 3, 4, 5, 6, 7, 10, 14].map((d) => ({
-              value: d,
-              label: `${d} ${isHi ? 'दिन' : 'days'}`,
-            }))}
+            options={dayOptions}
             menuClassName="min-w-[140px]"
           />
         </div>

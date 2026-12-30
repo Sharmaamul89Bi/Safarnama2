@@ -1,4 +1,4 @@
-import { AlertCircle, Compass, Loader2, SearchX } from 'lucide-react';
+import { Compass, Loader2, Send, SearchX } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './Button';
 
@@ -35,7 +35,7 @@ export function ErrorState({ title, body, retryLabel, onRetry }: ErrorStateProps
       className="rounded-3xl border border-[#F5D0C5] bg-[#FFF7F5] px-8 py-12 text-center"
     >
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#C2410C]/10">
-        <AlertCircle className="h-5 w-5 text-[#C2410C]" />
+        <Send className="h-5 w-5 text-[#C2410C] safarnama-plane-float motion-reduce:animate-none" />
       </div>
       <p className="text-xl font-semibold tracking-tight text-[#111110]">{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5E5D58]">{body}</p>
@@ -54,7 +54,7 @@ export function EmptyState({ title, body }: StateFeedbackProps) {
   return (
     <div className="rounded-3xl bg-[#F5F5F3] px-8 py-14 text-center">
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm">
-        <Compass className="h-5 w-5 text-[#5E5D58]" />
+        <Compass className="h-5 w-5 text-[#C2410C] safarnama-compass-sway motion-reduce:animate-none" />
       </div>
       <p className="text-xl font-semibold tracking-tight text-[#111110]">{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5E5D58]">{body}</p>

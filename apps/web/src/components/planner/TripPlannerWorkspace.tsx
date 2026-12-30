@@ -24,7 +24,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { SafarnamaMapCanvas, type RouteStopPin } from '@/components/map/SafarnamaMapCanvas';
 import { Button } from '@/components/ui/Button';
 import { CustomSelect } from '@/components/ui/CustomSelect';
@@ -127,6 +127,24 @@ export function TripPlannerWorkspace({
     return ['jaipur', 'varanasi'].filter((s) => destinations.some((d) => d.slug === s));
   });
   const [cityFilter, setCityFilter] = useState('');
+  const deferredCityFilter = useDeferredValue(cityFilter);
+
+  const filteredPlannerDestinations = useMemo(() => {
+    const q = deferredCityFilter.trim().toLowerCase();
+    if (!q) return destinations;
+    return destinations.filter((dest) =>
+      `${dest.name} ${dest.stateNameEn} ${dest.stateNameHi} ${dest.slug}`.toLowerCase().includes(q),
+    );
+  }, [destinations, deferredCityFilter]);
+
+  const originOptions = useMemo(
+    () =>
+      ORIGIN_HUBS.map((hub) => ({
+        value: hub.labelEn,
+        label: locale === 'hi' ? hub.labelHi : hub.labelEn,
+      })),
+    [locale],
+  );
   const [totalDays, setTotalDays] = useState(
     initialSharedTrip?.totalDays ?? defaultPreset?.totalDays ?? 5,
   );
@@ -256,11 +274,11 @@ export function TripPlannerWorkspace({
     }
   }
 
-  function toggleSlug(slug: string) {
+  const toggleSlug = useCallback((slug: string) => {
     setSelectedSlugs((prev) =>
       prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
     );
-  }
+  }, []);
 
   function applyPreset(preset: PresetConfig) {
     setOriginLabel(preset.originLabelEn);
@@ -573,10 +591,7 @@ export function TripPlannerWorkspace({
                   ariaLabel={copy.originLabel}
                   value={originLabel}
                   onChange={(val) => setOriginLabel(val)}
-                  options={ORIGIN_HUBS.map((hub) => ({
-                    value: hub.labelEn,
-                    label: locale === 'hi' ? hub.labelHi : hub.labelEn,
-                  }))}
+                  options={originOptions}
                 />
               </div>
             </div>
@@ -602,15 +617,7 @@ export function TripPlannerWorkspace({
             </div>
             <div className="h-[220px] overflow-y-auto overscroll-contain rounded-2xl bg-white/70 p-2 ring-1 ring-black/[0.05]">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                {destinations
-                  .filter((dest) => {
-                    const q = cityFilter.trim().toLowerCase();
-                    if (!q) return true;
-                    return `${dest.name} ${dest.stateNameEn} ${dest.stateNameHi} ${dest.slug}`
-                      .toLowerCase()
-                      .includes(q);
-                  })
-                  .map((dest) => {
+                {filteredPlannerDestinations.map((dest) => {
                     const checked = selectedSlugs.includes(dest.slug);
                     return (
                       <label

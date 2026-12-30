@@ -1,6 +1,7 @@
 import type { DestinationSummaryDto, Locale } from '@safarnama/shared-types';
 import { ArrowUpRight, Calendar, Compass, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { memo } from 'react';
 import { SafeEditorialImage } from './SafeEditorialImage';
 
 interface DestinationCardProps {
@@ -10,7 +11,7 @@ interface DestinationCardProps {
   aspectClass?: string;
 }
 
-export function DestinationCard({
+export const DestinationCard = memo(function DestinationCard({
   destination,
   locale,
   aspectClass = 'aspect-[4/3]',
@@ -91,4 +92,4 @@ export function DestinationCard({
       </div>
     </article>
   );
-}
+});

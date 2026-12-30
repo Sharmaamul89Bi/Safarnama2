@@ -3,7 +3,7 @@
 import type { DestinationSummaryDto, Locale } from '@safarnama/shared-types';
 import { ArrowUpRight, BookOpen, Calendar, Clock, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { SafeEditorialImage } from './SafeEditorialImage';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { EmptyState } from '@/components/ui/StateFeedback';
@@ -59,6 +59,7 @@ export function ArticlesIndexClient({ locale, items }: ArticlesIndexClientProps)
   const [category, setCategory] = useState<string>('all');
   const [region, setRegion] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
 
   const regions = useMemo(() => {
     const set = new Set<string>();
@@ -69,7 +70,7 @@ export function ArticlesIndexClient({ locale, items }: ArticlesIndexClientProps)
   }, [items]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return items.filter((d) => {
       if (category !== 'all' && d.primaryCategorySlug !== category) return false;
       if (region !== 'all' && d.regionNameEn !== region) return false;
@@ -80,7 +81,7 @@ export function ArticlesIndexClient({ locale, items }: ArticlesIndexClientProps)
       }
       return true;
     });
-  }, [items, category, region, query]);
+  }, [items, category, region, deferredQuery]);
 
   const lead = filtered[0] ?? null;
   const rest = filtered.slice(1);

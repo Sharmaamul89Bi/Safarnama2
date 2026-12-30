@@ -7,7 +7,7 @@ import type {
   MapClientConfigDto,
 } from '@safarnama/shared-types';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type StateProps, states as indiaStates } from 'vardhan-maps/data';
 import { featurePaths, fitProjection } from 'vardhan-maps/svg';
 
@@ -59,7 +59,7 @@ function clampPan(pan: { x: number; y: number }, z: number): { x: number; y: num
   };
 }
 
-export function SafarnamaMapCanvas({
+export const SafarnamaMapCanvas = memo(function SafarnamaMapCanvas({
   config,
   destinations,
   attractions = [],
@@ -733,4 +733,4 @@ export function SafarnamaMapCanvas({
       </div>
     </div>
   );
-}
+});
