@@ -11,11 +11,12 @@ import {
   type TripPlanDto,
 } from '@safarnama/shared-types';
 import {
-  AlertTriangle,
   ArrowUpRight,
   BookOpen,
   Compass,
   Loader2,
+  Mail,
+  Phone,
   Route,
   Send,
   ShieldCheck,
@@ -32,6 +33,14 @@ import { WEB_COPY } from '@/lib/i18n';
 interface AssistantWorkspaceProps {
   locale: Locale;
 }
+
+const SUPPORT_CONTACT = {
+  email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@safarnama.in',
+  phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+91 731 400 2026',
+  phoneHref: (process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+917314002026').replace(/\s+/g, ''),
+  hoursEn: 'Mon–Sat · 9:30 AM – 7:00 PM IST',
+  hoursHi: 'सोम–शनि · सुबह 9:30 – शाम 7:00 बजे',
+} as const;
 
 interface RetrievedSnippetView {
   sourceId: string;
@@ -236,21 +245,10 @@ export function AssistantWorkspace({ locale }: AssistantWorkspaceProps) {
 
       const contentType = streamRes.headers.get('content-type') || '';
       if (!streamRes.ok || !contentType.includes('text/event-stream')) {
-        let errorMessage = `Request failed (${streamRes.status})`;
-        try {
-          const errJson = (await streamRes.json()) as {
-            error?: { message?: string; code?: string };
-          };
-          if (errJson?.error?.message) {
-            errorMessage = errJson.error.message;
-          }
-        } catch {
-          // Keep HTTP status fallback
-        }
         updateMessage(assistantMsgId, (m) => ({
           ...m,
           isStreaming: false,
-          errorMessage,
+          errorMessage: 'SUPPORT_FALLBACK',
         }));
         return;
       }
@@ -314,24 +312,21 @@ export function AssistantWorkspace({ locale }: AssistantWorkspaceProps) {
               metrics: donePayload.metrics,
             }));
           } else if (parsed.event === 'error') {
-            const errPayload = parsed.data as { message?: string };
             updateMessage(assistantMsgId, (m) => ({
               ...m,
               isStreaming: false,
-              providerUnavailableNote:
-                errPayload.message || 'Generative AI synthesis unavailable right now.',
+              errorMessage: 'SUPPORT_FALLBACK',
             }));
           }
         }
       }
 
       updateMessage(assistantMsgId, (m) => (m.isStreaming ? { ...m, isStreaming: false } : m));
-    } catch (err) {
+    } catch {
       updateMessage(assistantMsgId, (m) => ({
         ...m,
         isStreaming: false,
-        errorMessage:
-          err instanceof Error ? err.message : 'Unable to reach Safarnama AI Assistant.',
+        errorMessage: 'SUPPORT_FALLBACK',
       }));
     } finally {
       setBusy(false);
@@ -458,11 +453,42 @@ export function AssistantWorkspace({ locale }: AssistantWorkspaceProps) {
 
                     {msg.errorMessage ? (
                       <div
-                        role="alert"
-                        className="rounded-xl border border-[#111110]/40 bg-[#111110]/10 p-3.5 text-xs text-[#C2410C] flex items-start gap-2.5"
+                        role="status"
+                        className="rounded-2xl bg-[#F5F5F3] p-5 text-sm text-[#111110] space-y-4"
                       >
-                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                        <span>{msg.errorMessage}</span>
+                        <div className="space-y-1.5">
+                          <p className="font-semibold text-[#111110]">
+                            {locale === 'hi'
+                              ? 'हमारा AI यात्रा सहायक अभी अस्थायी रूप से उपलब्ध नहीं है'
+                              : 'Our AI travel assistant is temporarily unavailable right now'}
+                          </p>
+                          <p className="text-xs leading-relaxed text-[#5E5D58]">
+                            {locale === 'hi'
+                              ? 'निश्चिंत रहें — हमारी ट्रैवल टीम व्यक्तिगत रूप से आपकी भारत यात्रा की योजना बनाने में सहायता करेगी। कृपया ईमेल या फ़ोन द्वारा सीधे संपर्क करें।'
+                              : 'No worries — our travel team will gladly help plan your India trip personally. Reach out directly by email or phone and we’ll get back to you shortly.'}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={`mailto:${SUPPORT_CONTACT.email}`}
+                            className="inline-flex h-9 items-center gap-2 rounded-full bg-[#111110] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2a2a28]"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            <span>{SUPPORT_CONTACT.email}</span>
+                          </a>
+                          <a
+                            href={`tel:${SUPPORT_CONTACT.phoneHref}`}
+                            className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#111110] ring-1 ring-black/[0.08] transition-colors hover:bg-[#EAEAE6]"
+                          >
+                            <Phone className="h-3.5 w-3.5 text-[#C2410C]" />
+                            <span className="font-mono tabular-nums">{SUPPORT_CONTACT.phone}</span>
+                          </a>
+                        </div>
+
+                        <p className="text-[11px] text-[#8A8984]">
+                          {locale === 'hi' ? SUPPORT_CONTACT.hoursHi : SUPPORT_CONTACT.hoursEn}
+                        </p>
                       </div>
                     ) : null}
 

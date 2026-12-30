@@ -75,7 +75,16 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-2.5px);
+    transform: translateY(-0.7px);
+  }
+}
+
+@keyframes safarnama-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -123,7 +132,19 @@
 }
 
 .safarnama-bob {
-  animation: safarnama-bob 0.85s ease-in-out infinite;
+  animation: safarnama-bob 1.6s ease-in-out infinite;
+}
+
+.safarnama-wheel-spin {
+  animation: safarnama-wheel-spin 0.9s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.safarnama-wheel-spin-fast {
+  animation: safarnama-wheel-spin 0.42s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .safarnama-cloud-slow {
