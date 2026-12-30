@@ -8,7 +8,7 @@ import type {
 } from '@safarnama/shared-types';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { states as indiaStates } from 'vardhan-maps/data';
+import { type StateProps, states as indiaStates } from 'vardhan-maps/data';
 import { featurePaths, fitProjection } from 'vardhan-maps/svg';
 
 export interface RouteStopPin {
@@ -104,7 +104,7 @@ export function SafarnamaMapCanvas({
   // Build exact equirectangular projection (cos(midLat)-corrected) and state paths once
   const { projection, statePaths } = useMemo(() => {
     const proj = fitProjection(INDIA_BBOX, VB_WIDTH, VB_HEIGHT, PADDING);
-    const paths = featurePaths(indiaStates.features, proj);
+    const paths = featurePaths<StateProps>(indiaStates.features, proj);
     return { projection: proj, statePaths: paths };
   }, []);
 
